@@ -31,7 +31,8 @@ mod_manage_dashboard_body_server <-
             mod_query_ui("query"),
             mod_import_tables_ui("import_tables"),
             mod_export_data_ui("export_data"),
-            mod_clone_tables_ui("clone_tables")
+            mod_clone_tables_ui("clone_tables"),
+            mod_google_sheets_ui("google_sheets")
           )
         )
       else if (identical(conn$state, "Table"))
@@ -44,17 +45,9 @@ mod_manage_dashboard_body_server <-
             mod_summary_ui("summary"),
             mod_graphs_ui("graphs"),
             mod_data_health_ui("data_health")
-           
           )
         )
       else
         return(p("No Database Selected. Set a database directory to View/Create Databases."))
     })
   }
-
-## To be copied in the UI
-# mod_manage_dashboard_body_ui("manage_dashboard_body_ui_1")
-
-## To be copied in the server
-# callModule(mod_manage_dashboard_body_server, "manage_dashboard_body_ui_1")
-

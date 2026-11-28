@@ -43,5 +43,8 @@ app_server <- function(input, output, session) {
   action_clone_tables <- callModule(mod_clone_tables_server, "clone_tables", conn)
   action_import_tables <-
     callModule(mod_import_tables_server, "import_tables", conn)
+    callModule(mod_google_sheets_server, "google_sheets", conn)
+  
 }
+
 
