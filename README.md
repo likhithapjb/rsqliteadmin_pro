@@ -1,107 +1,70 @@
-# rsqliteadmin_pro
-# 🗄️ RSQLiteAdmin — AI-Ready SQLite Database Manager & Live Business Analytics Suite
 
-**RSQLiteAdmin** is an interactive, modular web-based database administration and real-time analytics platform built with **R Shiny (`golem` framework)**.
+RSQLiteAdmin — SQLite Database Manager & Analytics Suite
 
-Designed for developers, data analysts, and small business owners, this upgraded suite transforms static SQLite database management into an end-to-end operational engine—combining **automated data quality engineering**, **natural language querying**, **live shop POS & Google Sheets ingestion**, and **intelligent visualizations**.
+RSQLiteAdmin is a modular web-based database administration and data analytics application built with R Shiny and the golem framework.
+Designed for developers, data analysts, and small business workflows, this upgraded version resolves core dependency and layout bugs from the original repository and adds four practical modules for visualization, data cleaning, rule-based English-to-SQL translation, and live sales tracking.
 
----
+Key Engineering Bug Fixes
 
-## 🗺️ Feature Roadmap & Engineering Milestones
+• Fast CSV-to-SQLite Imports (R/mod_import_tables.R): Replaced the deprecated disk.frame chunking workflow with C-backed data.table::fread() and RSQLite::dbWriteTable(..., append = TRUE) across all four column-selection modes, and cleaned up DESCRIPTION and NAMESPACE.
+• SQLite File Extension Support (R/fct_helpers.R, R/mod_dashboard_structure.R): Updated directory scanning and database creation regex patterns so .sqlite and .sqlite3 files are discovered and created properly alongside .db files without duplicate extensions.
+• Query Results Visibility (inst/app/www/style.css): Fixed vertical scroll background bleeding in .tab-content and .content-wrapper so multi-row query results stay legible against a clean white background.
 
-| Milestone | Feature Name | Module | Status | Key Capabilities |
-| :--- | :--- | :--- | :--- | :--- |
-| **Feature 1** | 📊 **Smart Graph Visualization Engine** | `mod_graphs.R` | ✅ Completed | Dual-mode (`Automatic` & `Customization`) Plotly charts, hex palettes, custom titles, legend toggles & PNG export |
-| **Feature 2** | 🩺 **Automated Data Health & Auto-Heal** | `mod_data_health.R` | ✅ Completed | 0–100% quality score, KPI cards, column diagnostics & one-click null/duplicate sanitization |
-| **Feature 3** | 🗣️ **Natural Language Smart Query Bar** | `mod_query.R` | ✅ Completed | Spotlight-style English-to-SQL command bar with Enter-key run, schema awareness & actionable bounds validation |
-| **Feature 4** | 🏪 **Business Sync & Live Shop POS** | `mod_google_sheets.R` | ✅ Completed | Live counter/barcode billing, Google Sheets CSV sync, 200MB file uploads & Daily/Weekly/Monthly profit KPIs |
+Added Modules & Features
 
----
 
-## ✨ Detailed Feature Breakdown
+1. Dual-Mode Visualization Engine (R/mod_graphs.R)
 
-### 1. 📊 Smart Graph Visualization Engine (`R/mod_graphs.R`)
-* **Dual-Mode Visualization:** Instantly toggle between **⚡ Automatic Graph** (type-aware chart inference based on numeric vs. categorical columns) and **🎨 Customization Mode** (full user control).
-* **Multi-Chart Support:** Interactive **Scatter, Line, Bar, Pie, Box, Histogram, and Heatmap** visualizations powered by `plotly`.
-* **Custom Styling & Controls:** Select curated hex color palettes, edit chart titles dynamically, toggle legends, and control sample sizes (`Random n` vs. `First n` with reproducible seeds).
-* **Clean Export Toolbar:** Features a dedicated one-click **PNG Download** button alongside a collapsible **3-Dots (`⋮`)** menu for zoom, pan, and axis reset tools.
+• Automatic and Custom Modes: Switch between automatic chart selection (based on numeric vs. categorical column types) and manual customization.
+• Interactive Plotly Charts: Supports Scatter, Line, Bar, Pie, Box, Histogram, and Heatmap plots with custom color palettes, titles, legend toggles, sample size controls, and PNG export.
 
----
+2. Data Health Profiler & Cleaning (R/mod_data_health.R)
 
-### 2. 🩺 Automated Data Health & Auto-Heal Profiler (`R/mod_data_health.R`)
-* **0–100% Data Health Score:** Scans active SQLite tables for missing values (`NULL`, `NA`, blank strings) and duplicate records to compute an instant health score (`Healthy`, `Needs Attention`, or `Critical`).
-* **KPI Summary Scorecards:** Displays Total Records, Missing Values, Duplicate Rows, and overall health status at a glance.
-* **Column-by-Column Diagnostic Report:** Interactive `DT` audit table detailing column data types, missing counts, missing percentages, unique counts, and health badges.
-* **One-Click Auto-Heal Actions:**
-  * 🧹 **Remove Duplicate Rows:** Deduplicates records directly inside the SQLite table.
-  * 📊 **Fill Numeric Nulls (Mean):** Imputes missing numeric cells using column means.
-  * ✂️ **Drop Incomplete Rows:** Sanitizes datasets prior to reporting or visualization.
+• Table Quality Audit: Scans active SQLite tables for NULL, NA, blank strings, and duplicate rows to calculate a 0–100% completeness score along with column-level diagnostic counts.
+• One-Click Cleaning Actions: Remove duplicate rows, impute missing numeric values with column means, or drop incomplete rows directly inside the SQLite database.
 
----
+3. Rule-Based English-to-SQL Query Bar (R/mod_query.R)
 
-### 3. 🗣️ Natural Language Smart Query Command Bar (`R/mod_query.R`)
-* **Spotlight-Style Command Bar:** Integrated directly above the SQL Ace Editor with **`Enter`-key execution** and one-click dynamic prompt chips.
-* **Schema-Aware English-to-SQL Compiler:** Translates plain English questions (e.g., *"average Price by Category"*, *"show top 10 rows where Units_Sold > 500"*, *"show 3rd row"*) into valid SQLite queries without external paid APIs.
-* **Smart Validation & Actionable Feedback:** Detects out-of-bounds row requests, missing columns, and zero-match filters—returning clear single-line guidance instead of silent dumps.
+• Schema-Aware Rule Engine: Uses deterministic keyword matching, regex pattern extraction, and active table metadata to translate plain English prompts (such as "average Price by Category", "show top 10 rows where Units_Sold > 500", or "show 3rd row") into valid SQLite queries locally without external APIs.
+• Input Validation: Checks requested row positions and column names against the active schema and provides clear feedback when filters return zero matches.
 
----
+4. Business Sync & Shop POS Tracker (R/mod_google_sheets.R)
 
-### 4. 🏪 Live Business Sync & Shop POS Tracker (`R/mod_google_sheets.R`)
-* **4-in-1 Data Ingestion:**
-  * **⚡ Live Counter / Barcode Scan:** Instant POS billing form to record items, categories (`Groceries`, `Snacks`, `Beverages`, etc.), Original Cost, Selling Price, and Quantity directly into SQLite.
-  * **🌐 Google Sheets Live Sync:** Connects to published Google Sheets CSV streams with one-click **Re-Sync** and optional **15-second Auto-Sync**.
-  * **📁 Large File Upload:** Supports CSV/TSV/TXT uploads up to **200 MB** (`76,000+` rows) via `data.table::fread`.
-  * **📋 Quick Copy-Paste:** Paste tabular cells directly from Excel or Google Sheets.
-* **Daily, Weekly & Monthly Profit Analytics:** Filter records by **Today**, **Weekly (7d)**, **Monthly (30d)**, or **All Time** to view live **Total Sales**, **Original Cost**, **Net Profit**, and **Category/Area Revenue Breakdowns**.
+• Multiple Data Ingestion Methods: Record counter/barcode sales directly into SQLite, sync published Google Sheets CSV links, upload CSV/TSV/TXT files up to 200 MB via data.table::fread(), or paste tabular data directly.
+• Sales & Profit Summaries: Filter records by Today, Last 7 Days, Last 30 Days, or All Time to calculate total sales, cost, net profit, and category breakdowns.
 
----
+Core Database Administration Features
 
-## 🛠️ Core Database Administration Capabilities
-* **Database & Directory Management:** Create, delete, and switch between `.db` / `.sqlite` databases effortlessly.
-* **Interactive CRUD Explorer (`View/Edit Tables`):** Multi-column dynamic sliders/dropdowns, inline cell editing, row insertion/deletion, and pagination.
-* **Schema, Triggers & Export:** Inspect table structures, manage database triggers, save/re-run recent SQL queries, and clone or export tables.
+• Database Management: Create, delete, and switch between .db, .sqlite, and .sqlite3 databases.
+• Interactive Table Explorer (R/mod_view_tables.R): Filter rows dynamically, edit cells inline, insert or delete records, and paginate large tables.
+• Schema, Triggers, and Export: Inspect column definitions, manage SQLite triggers, save recent queries, and clone or export tables to CSV/TSV.
 
----
+Project Structure
 
-## 🏗️ Project Architecture
+Show Code
+Download diagram SVG
 
-```text
-RSQLiteAdmin/
-├── R/
-│   ├── app_ui.R                     # Main dashboard UI & global styling
-│   ├── app_server.R                 # Module orchestration & state routing
-│   ├── mod_dashboard_structure.R    # Sidebar & header navigation
-│   ├── mod_manage_dashboard_body.R  # Dynamic tab routing (Database vs. Table state)
-│   ├── mod_graphs.R                 # Feature 1: Dual-mode Plotly visualization engine
-│   ├── mod_data_health.R            # Feature 2: Data quality profiler & auto-heal module
-│   ├── mod_query.R                  # Feature 3: Natural language command bar & SQL editor
-│   ├── mod_google_sheets.R          # Feature 4: Live POS counter, Google Sheets & CSV sync
-│   └── ...                          # View/Edit, Structure, Triggers, Summary, Import/Export
-├── inst/app/www/                    # Static assets & custom CSS
-└── DESCRIPTION                      # Package dependencies
-```
+Local Setup
 
----
+1. Clone the repository:
+bash
+git clone https://github.com/likhithapjb/rsqliteadmin.git
+cd rsqliteadmin
+Use code with caution.
+2. Install required R packages:
+r
+install.packages(c(
+  "shiny", "shinydashboard", "shinyFiles", "shinyAce", "shinyjqui",
+  "RSQLite", "dplyr", "data.table", "plotly", "DT", "fs", "golem", "devtools"
+))
+Use code with caution.
+3. Run the application in RStudio:
+r
+devtools::load_all()
+run_rsqliteadmin()
+Use code with caution.
+ 
 
-## 💻 Installation & Local Setup
 
-1. **Clone the repository:**
-   ```bash
-   git clone https://github.com<your-username>/<your-repo-name>.git
-   cd <your-repo-name>
-   ```
 
-2. **Install required R packages:**
-   ```r
-   install.packages(c(
-     "shiny", "shinydashboard", "shinyFiles", "shinyAce", "shinyjqui",
-     "RSQLite", "dplyr", "data.table", "plotly", "DT", "fs", "golem", "devtools"
-   ))
-   ```
-
-3. **Launch the application in RStudio:**
-   ```r
-   devtools::load_all()
-   run_app()
-   ```
 
